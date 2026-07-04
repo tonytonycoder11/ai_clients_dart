@@ -226,7 +226,7 @@ void main() {
 
     test('CreateAgentInteractionParams round-trips response_format', () {
       const params = CreateAgentInteractionParams(
-        agent: 'deep-research',
+        agent: AgentOption.custom('deep-research'),
         responseFormat: InteractionResponseFormatConfig.single(
           InteractionTextResponseFormat(schema: {'type': 'object'}),
         ),

@@ -1,6 +1,8 @@
 import '../common/service_tier.dart';
 import '../copy_with_sentinel.dart';
 import 'agent_config.dart';
+import 'common/agent_option.dart';
+import 'common/model_option.dart';
 import 'environments/environments.dart';
 import 'generation_config.dart';
 import 'interaction_input.dart';
@@ -24,11 +26,11 @@ class Interaction {
   /// The status of the interaction.
   final InteractionStatus status;
 
-  /// The name of the model used for generating the interaction.
-  final String? model;
+  /// The model used for generating the interaction.
+  final ModelOption? model;
 
-  /// The name of the agent used for generating the interaction.
-  final String? agent;
+  /// The agent used for generating the interaction.
+  final AgentOption? agent;
 
   /// The time at which the interaction was created (ISO 8601 format).
   final DateTime? created;
@@ -36,8 +38,8 @@ class Interaction {
   /// The time at which the interaction was last updated (ISO 8601 format).
   final DateTime? updated;
 
-  /// The role of the interaction response.
-  final String? role;
+  /// The name of the cached content used as context to serve the prediction.
+  final String? cachedContent;
 
   /// The inputs for the interaction.
   ///
@@ -105,7 +107,7 @@ class Interaction {
     this.agent,
     this.created,
     this.updated,
-    this.role,
+    this.cachedContent,
     this.input,
     this.steps,
     this.usage,
@@ -128,15 +130,19 @@ class Interaction {
   factory Interaction.fromJson(Map<String, dynamic> json) => Interaction(
     id: json['id'] as String,
     status: InteractionStatus.fromString(json['status'] as String?),
-    model: json['model'] as String?,
-    agent: json['agent'] as String?,
+    model: json['model'] != null
+        ? ModelOption.fromJson(json['model'] as String)
+        : null,
+    agent: json['agent'] != null
+        ? AgentOption.fromJson(json['agent'] as String)
+        : null,
     created: json['created'] != null
         ? DateTime.parse(json['created'] as String)
         : null,
     updated: json['updated'] != null
         ? DateTime.parse(json['updated'] as String)
         : null,
-    role: json['role'] as String?,
+    cachedContent: json['cached_content'] as String?,
     input: json['input'] != null
         ? InteractionInput.fromJson(json['input'] as Object)
         : null,
@@ -185,11 +191,11 @@ class Interaction {
   Map<String, dynamic> toJson() => {
     'id': id,
     'status': status.toJson(),
-    if (model != null) 'model': model,
-    if (agent != null) 'agent': agent,
+    if (model != null) 'model': model!.toJson(),
+    if (agent != null) 'agent': agent!.toJson(),
     if (created != null) 'created': created!.toIso8601String(),
     if (updated != null) 'updated': updated!.toIso8601String(),
-    if (role != null) 'role': role,
+    if (cachedContent != null) 'cached_content': cachedContent,
     if (input != null) 'input': input!.toJson(),
     if (steps != null) 'steps': steps!.map((e) => e.toJson()).toList(),
     if (usage != null) 'usage': usage!.toJson(),
@@ -222,7 +228,7 @@ class Interaction {
     Object? agent = unsetCopyWithValue,
     Object? created = unsetCopyWithValue,
     Object? updated = unsetCopyWithValue,
-    Object? role = unsetCopyWithValue,
+    Object? cachedContent = unsetCopyWithValue,
     Object? input = unsetCopyWithValue,
     Object? steps = unsetCopyWithValue,
     Object? usage = unsetCopyWithValue,
@@ -245,15 +251,17 @@ class Interaction {
       status: status == unsetCopyWithValue
           ? this.status
           : status! as InteractionStatus,
-      model: model == unsetCopyWithValue ? this.model : model as String?,
-      agent: agent == unsetCopyWithValue ? this.agent : agent as String?,
+      model: model == unsetCopyWithValue ? this.model : model as ModelOption?,
+      agent: agent == unsetCopyWithValue ? this.agent : agent as AgentOption?,
       created: created == unsetCopyWithValue
           ? this.created
           : created as DateTime?,
       updated: updated == unsetCopyWithValue
           ? this.updated
           : updated as DateTime?,
-      role: role == unsetCopyWithValue ? this.role : role as String?,
+      cachedContent: cachedContent == unsetCopyWithValue
+          ? this.cachedContent
+          : cachedContent as String?,
       input: input == unsetCopyWithValue
           ? this.input
           : input as InteractionInput?,
@@ -306,8 +314,11 @@ class Interaction {
 
 /// Parameters for creating an interaction with a model.
 class CreateModelInteractionParams {
-  /// The name of the model to use.
-  final String model;
+  /// The model to use.
+  final ModelOption model;
+
+  /// The name of the cached content to use as context for the interaction.
+  final String? cachedContent;
 
   /// The input for the interaction.
   ///
@@ -357,6 +368,7 @@ class CreateModelInteractionParams {
   /// Creates a [CreateModelInteractionParams] instance.
   const CreateModelInteractionParams({
     required this.model,
+    this.cachedContent,
     this.input,
     this.systemInstruction,
     this.tools,
@@ -374,7 +386,8 @@ class CreateModelInteractionParams {
   /// Creates from JSON.
   factory CreateModelInteractionParams.fromJson(Map<String, dynamic> json) =>
       CreateModelInteractionParams(
-        model: json['model'] as String,
+        model: ModelOption.fromJson(json['model'] as String),
+        cachedContent: json['cached_content'] as String?,
         input: json['input'] != null
             ? InteractionInput.fromJson(json['input'] as Object)
             : null,
@@ -413,7 +426,8 @@ class CreateModelInteractionParams {
 
   /// Converts to JSON.
   Map<String, dynamic> toJson() => {
-    'model': model,
+    'model': model.toJson(),
+    if (cachedContent != null) 'cached_content': cachedContent,
     if (input != null) 'input': input!.toJson(),
     if (systemInstruction != null) 'system_instruction': systemInstruction,
     if (tools != null) 'tools': tools!.map((e) => e.toJson()).toList(),
@@ -437,8 +451,8 @@ class CreateModelInteractionParams {
 
 /// Parameters for creating an interaction with an agent.
 class CreateAgentInteractionParams {
-  /// The name of the agent to use.
-  final String agent;
+  /// The agent to use.
+  final AgentOption agent;
 
   /// The input for the interaction.
   final InteractionInput? input;
@@ -486,7 +500,7 @@ class CreateAgentInteractionParams {
   /// Creates from JSON.
   factory CreateAgentInteractionParams.fromJson(Map<String, dynamic> json) =>
       CreateAgentInteractionParams(
-        agent: json['agent'] as String,
+        agent: AgentOption.fromJson(json['agent'] as String),
         input: json['input'] != null
             ? InteractionInput.fromJson(json['input'] as Object)
             : null,
@@ -515,7 +529,7 @@ class CreateAgentInteractionParams {
 
   /// Converts to JSON.
   Map<String, dynamic> toJson() => {
-    'agent': agent,
+    'agent': agent.toJson(),
     if (input != null) 'input': input!.toJson(),
     if (agentConfig != null) 'agent_config': agentConfig!.toJson(),
     if (responseFormat != null) 'response_format': responseFormat!.toJson(),

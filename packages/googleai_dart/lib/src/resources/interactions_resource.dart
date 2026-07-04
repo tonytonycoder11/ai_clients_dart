@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/interactions/agent_config.dart';
+import '../models/interactions/common/agent_option.dart';
+import '../models/interactions/common/model_option.dart';
 import '../models/interactions/environments/environments.dart';
 import '../models/interactions/events/events.dart';
 import '../models/interactions/generation_config.dart';
@@ -56,14 +58,17 @@ class InteractionsResource extends ResourceBase with StreamingResource {
 
   /// Creates a new interaction.
   ///
-  /// The [model] specifies which model to use (e.g., "gemini-3.5-flash").
+  /// The [model] specifies which model to use (e.g.
+  /// `ModelOption.known(KnownModel.gemini35Flash)` or
+  /// `ModelOption.custom('gemini-3.5-flash')`).
   /// The [input] can be a [TextInput], a [StepListInput], a [ContentListInput],
   /// or a [SingleContentInput].
   ///
   /// Returns the [Interaction] with the model's response.
   Future<Interaction> create({
-    required String model,
+    required ModelOption model,
     InteractionInput? input,
+    String? cachedContent,
     String? systemInstruction,
     List<InteractionTool>? tools,
     InteractionGenerationConfig? generationConfig,
@@ -80,7 +85,8 @@ class InteractionsResource extends ResourceBase with StreamingResource {
     final headers = _buildHeaders(const {'Content-Type': 'application/json'});
 
     final body = <String, dynamic>{
-      'model': model,
+      'model': model.value,
+      'cached_content': ?cachedContent,
       if (input != null) 'input': input.toJson(),
       'system_instruction': ?systemInstruction,
       if (tools != null) 'tools': tools.map((t) => t.toJson()).toList(),
@@ -110,11 +116,13 @@ class InteractionsResource extends ResourceBase with StreamingResource {
 
   /// Creates an interaction with an agent.
   ///
-  /// The [agent] specifies which agent to use (e.g., "deep-research-pro-preview-12-2025").
+  /// The [agent] specifies which agent to use (e.g.
+  /// `AgentOption.known(KnownAgent.deepResearchProPreview122025)` or
+  /// `AgentOption.custom('deep-research-pro-preview-12-2025')`).
   ///
   /// Returns the [Interaction] with the agent's response.
   Future<Interaction> createWithAgent({
-    required String agent,
+    required AgentOption agent,
     InteractionInput? input,
     AgentConfig? agentConfig,
     InteractionResponseFormatConfig? responseFormat,
@@ -128,7 +136,7 @@ class InteractionsResource extends ResourceBase with StreamingResource {
     final headers = _buildHeaders(const {'Content-Type': 'application/json'});
 
     final body = <String, dynamic>{
-      'agent': agent,
+      'agent': agent.value,
       if (input != null) 'input': input.toJson(),
       if (agentConfig != null) 'agent_config': agentConfig.toJson(),
       if (responseFormat != null) 'response_format': responseFormat.toJson(),
@@ -207,8 +215,9 @@ class InteractionsResource extends ResourceBase with StreamingResource {
   ///
   /// Returns a stream of [InteractionEvent]s as the model generates the response.
   Stream<InteractionEvent> createStream({
-    required String model,
+    required ModelOption model,
     InteractionInput? input,
+    String? cachedContent,
     String? systemInstruction,
     List<InteractionTool>? tools,
     InteractionGenerationConfig? generationConfig,
@@ -226,8 +235,9 @@ class InteractionsResource extends ResourceBase with StreamingResource {
     final headers = _buildHeaders(const {'Content-Type': 'application/json'});
 
     final body = <String, dynamic>{
-      'model': model,
+      'model': model.value,
       'stream': true,
+      'cached_content': ?cachedContent,
       if (input != null) 'input': input.toJson(),
       'system_instruction': ?systemInstruction,
       if (tools != null) 'tools': tools.map((t) => t.toJson()).toList(),

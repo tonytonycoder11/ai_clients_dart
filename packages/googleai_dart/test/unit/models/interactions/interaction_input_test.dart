@@ -198,7 +198,7 @@ void main() {
 
     test('toJson serializes InteractionInput', () {
       const params = CreateModelInteractionParams(
-        model: 'gemini-3.5-flash',
+        model: ModelOption.custom('gemini-3.5-flash'),
         input: TextInput('Hello'),
       );
       final json = params.toJson();
@@ -222,7 +222,7 @@ void main() {
 
     test('toJson serializes InteractionInput', () {
       const params = CreateAgentInteractionParams(
-        agent: 'deep-research',
+        agent: AgentOption.custom('deep-research'),
         input: TextInput('Research this topic'),
       );
       final json = params.toJson();

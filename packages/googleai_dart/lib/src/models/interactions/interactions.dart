@@ -2,6 +2,8 @@ export 'agent_config.dart';
 export 'agents/agent.dart';
 export 'agents/list_agents_response.dart';
 export 'allowed_tools.dart';
+export 'common/agent_option.dart';
+export 'common/model_option.dart';
 export 'content/content.dart';
 export 'deltas/deltas.dart';
 export 'environments/environments.dart';

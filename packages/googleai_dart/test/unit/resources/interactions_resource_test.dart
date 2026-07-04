@@ -70,7 +70,7 @@ void main() {
       });
 
       await resource.create(
-        model: 'gemini-3.5-flash',
+        model: const ModelOption.custom('gemini-3.5-flash'),
         input: const InteractionInput.text('hi'),
       );
 
@@ -100,7 +100,7 @@ void main() {
       });
 
       await resource.create(
-        model: 'gemini-3.5-flash',
+        model: const ModelOption.custom('gemini-3.5-flash'),
         input: const InteractionInput.text('hi'),
         responseFormat: const InteractionResponseFormatConfig.single(
           InteractionTextResponseFormat(

@@ -89,7 +89,7 @@ Future<void> googleSearchWithInteractions(GoogleAIClient client) async {
   print('Response (streaming):');
 
   await for (final event in client.interactions.createStream(
-    model: 'gemini-3.5-flash',
+    model: const ModelOption.custom('gemini-3.5-flash'),
     input: const InteractionInput.text(
       "What are today's top technology news? Give me 3 headlines.",
     ),

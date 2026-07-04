@@ -30,7 +30,7 @@ void main() {
         final interaction = Interaction.fromJson(json);
 
         expect(interaction.id, 'abc-123');
-        expect(interaction.model, 'gemini-3.5-flash');
+        expect(interaction.model?.value, 'gemini-3.5-flash');
         expect(interaction.status, InteractionStatus.completed);
         expect(interaction.created, DateTime.parse('2024-01-15T10:30:00Z'));
         expect(interaction.updated, DateTime.parse('2024-01-15T10:31:00Z'));
@@ -80,7 +80,7 @@ void main() {
         final interaction = Interaction(
           id: 'test-456',
           status: InteractionStatus.completed,
-          model: 'gemini-3.5-flash',
+          model: const ModelOption.custom('gemini-3.5-flash'),
           created: DateTime.parse('2024-02-20T08:15:00Z'),
           updated: DateTime.parse('2024-02-20T08:16:00Z'),
           usage: const InteractionUsage(
@@ -119,7 +119,7 @@ void main() {
       final original = Interaction(
         id: 'roundtrip-789',
         status: InteractionStatus.inProgress,
-        model: 'gemini-3.5-flash',
+        model: const ModelOption.custom('gemini-3.5-flash'),
         created: DateTime.parse('2024-03-10T12:00:00Z'),
         usage: const InteractionUsage(
           totalInputTokens: 50,
@@ -492,7 +492,7 @@ void main() {
 
     test('round-trip serialization preserves typed tools', () {
       const original = CreateModelInteractionParams(
-        model: 'gemini-3.5-flash',
+        model: ModelOption.custom('gemini-3.5-flash'),
         tools: [
           GoogleSearchTool(),
           FunctionTool(name: 'get_weather', description: 'Gets weather'),

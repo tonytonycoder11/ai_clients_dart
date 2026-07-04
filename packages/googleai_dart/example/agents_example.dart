@@ -64,7 +64,7 @@ Future<void> main() async {
 
     // 4. Create an interaction that reuses the agent by id.
     final interaction = await client.interactions.createWithAgent(
-      agent: agent.id!,
+      agent: AgentOption.custom(agent.id!),
       input: const InteractionInput.text("Summarize today's AI news."),
     );
     print('Interaction id: ${interaction.id}');

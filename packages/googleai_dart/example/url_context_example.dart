@@ -67,7 +67,7 @@ Future<void> urlContextWithInteractions(GoogleAIClient client) async {
   print('Analyzing URL content (streaming):\n');
 
   await for (final event in client.interactions.createStream(
-    model: 'gemini-3.5-flash',
+    model: const ModelOption.custom('gemini-3.5-flash'),
     input: const InteractionInput.text(
       'What are the key features mentioned on https://pub.dev/packages/googleai_dart ?',
     ),

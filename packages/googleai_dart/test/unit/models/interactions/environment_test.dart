@@ -132,7 +132,7 @@ void main() {
   group('environment wiring on interaction models', () {
     test('CreateModelInteractionParams serializes environment', () {
       const params = CreateModelInteractionParams(
-        model: 'gemini-3.5-flash',
+        model: ModelOption.custom('gemini-3.5-flash'),
         environment: EnvironmentConfigOrId.config(
           EnvironmentConfig(network: EnvironmentNetworkDisabled()),
         ),
